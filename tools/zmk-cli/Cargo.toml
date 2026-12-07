@@ -1,0 +1,12 @@
+[package]
+name = "zmk-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Thin CLI over the ZMK Studio RPC API for the keyboard transfer recipes"
+
+[dependencies]
+zmk-studio-api = { version = "0.6", features = ["serial"] }
+serde_json = "1"
+
+[profile.release]
+strip = true
