@@ -1,0 +1,16 @@
+# lefthook config: pre-commit gates — secrets (betterleaks) and the
+# nushell lint (lint-nu), both resolved through mise.
+#
+# lefthook.yml is inert on its own — hooks activate only after
+# `lefthook install`, which `just bootstrap` runs. A fresh clone is
+# gated from its first bootstrap onward; a checkout that skips
+# bootstrap stays ungated by design.
+#
+# The gates resolve their tools through mise (declared in .mise.toml),
+# so they run wherever the mise shims do — never against a global binary.
+pre-commit:
+    commands:
+        betterleaks:
+            run: mise exec -- betterleaks dir {staged_files}
+        lint-nu:
+            run: mise exec -- nu scripts/lint-nu.nu

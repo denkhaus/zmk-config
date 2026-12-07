@@ -1,0 +1,9 @@
+# Project toolchain — every tool mise-managed, nothing global.
+# Declared @latest by project-bootstrap; pin exact versions once the stack settles.
+[tools]
+"cargo:seeds" = "latest"     # git-native issue tracker (.seeds/)
+"cargo:mulch" = "latest"     # expertise management (.mulch/)
+nushell = "latest"           # the project's scripting language
+just = "latest"              # justfile — dev-cycle entry points
+lefthook = "latest"          # git lifecycle hooks
+betterleaks = "latest"       # secrets scanning (pre-commit gate)
