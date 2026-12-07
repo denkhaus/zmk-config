@@ -10,7 +10,7 @@
 # Behavior specs: kp:<usage>, none, trans, mo:<idx>, to:<idx>, tg:<idx>,
 # raw:<id>:<p1>:<p2>.
 
-const KEYBOARD_VID = '239a'  # Adafruit nRF52 bootloader / runtime CDC ACM
+const KEYBOARD_VIDS = ['1d50', '239a']  # ZMK runtime CDC-ACM / Adafruit nRF52 UF2 bootloader
 
 def find-port [] {
     let ports = (glob /dev/ttyACM*)
@@ -31,7 +31,7 @@ def find-keyboard-busid [] {
         print -e "keyboard: usbipd list failed — is usbipd-win installed on the Windows host?"
         exit 1
     }
-    let hits = ($res.stdout | lines | where {|l| ($l | str lowercase | str contains $KEYBOARD_VID) })
+    let hits = ($res.stdout | lines | where {|l| ($KEYBOARD_VIDS | any {|v| ($l | str lowercase | str contains $v) }) })
     if ($hits | is-empty) {
         print -e "keyboard: no nRF52 keyboard visible on the Windows host — plug it in via USB. usbipd sees:"
         print -e $res.stdout
@@ -49,7 +49,8 @@ def "main attach" [busid?: string] {
     let res = (usbipd attach '--wsl' '--busid' $id)
     if ($res.exit_code != 0) {
         print -e $res.stderr
-        print -e "keyboard: attach failed — if access was denied, run `usbipd bind --busid ($id)` once in an ADMIN Windows shell, then retry"
+        print -e "keyboard: if it says 'not USBIP capable', load the drivers in WSL once per boot: sudo modprobe usbip-core && sudo modprobe usbip-host && sudo modprobe vhci_hcd — modprobe takes ONE module per call"
+        print -e $"keyboard: if it says 'not shared', run `usbipd bind --busid ($id)` once in an ADMIN Windows shell"
         exit 1
     }
     sleep 2sec
