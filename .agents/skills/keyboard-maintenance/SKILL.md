@@ -37,6 +37,6 @@ Rollback: `just keyboard discard` reverts unsaved bindings, but layer renames su
 ## Environment
 
 - One-time, Windows admin shell: `usbipd bind --busid <id>` — persists across replugs.
-- After every WSL restart: `sudo modprobe usbip-core && sudo modprobe usbip-host && sudo modprobe vhci_hcd` — ONE module per modprobe call; extra names are parsed as module parameters and silently dropped.
+- usbip drivers load at every WSL boot from `/etc/modules-load.d/usbip.conf` (`systemd-modules-load`, unmasked once). On a fresh machine without it: write the conf and unmask the service, or one-shot `sudo modprobe usbip-core`, `usbip-host`, `vhci_hcd` — ONE module per modprobe call; extra names are parsed as module parameters and silently dropped.
 - Device identity: ZMK runtime VID `1d50:615e` (composite serial + HID); UF2 bootloader mode shows Adafruit `239a`.
 - Windows-side volume operations run through PowerShell interop: WSL does not auto-mount hot-plugged drives and the bootloader drive letter drifts — detection matches "removable + below 100 MB", never a fixed letter.

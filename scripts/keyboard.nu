@@ -49,7 +49,7 @@ def "main attach" [busid?: string] {
     let res = (usbipd attach '--wsl' '--busid' $id)
     if ($res.exit_code != 0) {
         print -e $res.stderr
-        print -e "keyboard: if it says 'not USBIP capable', load the drivers in WSL once per boot: sudo modprobe usbip-core && sudo modprobe usbip-host && sudo modprobe vhci_hcd — modprobe takes ONE module per call"
+        print -e "keyboard: if it says 'not USBIP capable', the WSL usbip drivers are not loaded. Permanent fix on this machine: /etc/modules-load.d/usbip.conf + sudo systemctl unmask systemd-modules-load. Quick one-shot: sudo modprobe usbip-core && sudo modprobe usbip-host && sudo modprobe vhci_hcd (one module per call)"
         print -e $"keyboard: if it says 'not shared', run `usbipd bind --busid ($id)` once in an ADMIN Windows shell"
         exit 1
     }
