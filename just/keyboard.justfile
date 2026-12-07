@@ -69,3 +69,10 @@ rename layer name:
 # Deploy: push, watch the GitHub Actions build, download UF2 firmware to dist/.
 deploy:
     @cd {{ ROOT }} && nu scripts/keyboard.nu deploy
+
+# Guided UF2 flash: locates the bootloader drive on Windows and copies the
+# given UF2 onto it; the MCU reboots itself after the write.
+#
+# Flash a UF2 file (e.g. from dist/firmware) onto the bootloader drive.
+flash uf2:
+    @cd {{ ROOT }} && nu scripts/keyboard.nu flash {{ uf2 }}

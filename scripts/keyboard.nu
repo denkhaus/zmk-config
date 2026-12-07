@@ -222,6 +222,54 @@ def "main deploy" [] {
     ls dist/firmware | select name size | print
 }
 
+# Guided UF2 flash: locates the bootloader drive on the Windows host and
+# copies the given UF2 onto it; the MCU reboots itself after the write.
+#
+# Flash a UF2 file from dist/firmware onto the bootloader drive.
+def "main flash" [uf2: string] {
+    print "keyboard flash 1/4: checking the file…"
+    let f = ($uf2 | path expand)
+    if not ($f | path exists) {
+        print -e $"keyboard flash: file not found ($f)"
+        exit 1
+    }
+    let name = ($f | path basename)
+    let winpath = (^wslpath -w $f | complete).stdout | str trim
+    print $"keyboard flash 1/4: ready → ($name)"
+
+    print "keyboard flash 2/4: locating the bootloader drive on the Windows host…"
+    let ps = 'ConvertTo-Json -Compress -InputObject @(Get-Volume | Where-Object { ($_.DriveType -eq "Removable") -and ($_.Size -lt 100MB) } | Select-Object DriveLetter,FileSystemLabel)'
+    let probe = (^powershell.exe -NoProfile -Command $ps | complete)
+    if ($probe.exit_code != 0) {
+        print -e $probe.stderr
+        exit 1
+    }
+    let vols = ($probe.stdout | from json)
+    if ($vols | is-empty) {
+        print -e "keyboard flash: no bootloader drive found — put the target half in bootloader mode (double-tap RESET) and retry"
+        exit 1
+    }
+    let vol = ($vols | first)
+    print $"keyboard flash 2/4: drive ($vol.FileSystemLabel?) on ($vol.DriveLetter):"
+
+    print $"keyboard flash 3/4: writing ($name)…"
+    let cps = 'Copy-Item -LiteralPath "' + $winpath + '" -Destination "' + ($vol.DriveLetter + ':\') + '"'
+    let copy = (^powershell.exe -NoProfile -Command $cps | complete)
+    if ($copy.exit_code != 0) {
+        print -e $copy.stderr
+        exit 1
+    }
+
+    sleep 3sec
+    let check = (^powershell.exe -NoProfile -Command $ps | complete)
+    let still = ($check.stdout | from json | where {|v| ($v.DriveLetter == $vol.DriveLetter) })
+    if ($still | is-empty) {
+        print "keyboard flash 4/4: bootloader drive disappeared — MCU rebooted, firmware flashed"
+    } else {
+        print "keyboard flash 4/4: drive still mounted — verify the file landed, then eject or reset manually"
+    }
+}
+
 def main [] {
     just --list
 }
