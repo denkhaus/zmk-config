@@ -1,0 +1,5 @@
+interface:
+  display_name: "Keyboard Maintenance"
+  short_description: "Change, transfer or flash the Piantor keyboard"
+policy:
+  allow_implicit_invocation: true
