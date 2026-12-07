@@ -11,6 +11,12 @@
 #include <dt-bindings/zmk/rgb.h>
 #include "keys_de.h"
 
+// Shorter mod-tap decision time: umlauts (a/o/u) and every other mod-tap
+// trigger the hold action a bit earlier. ZMK default is 200 ms.
+&mt {
+    tapping-term-ms = <180>;
+};
+
 / {
     chosen { zmk,physical-layout = &default_layout; };
 };
